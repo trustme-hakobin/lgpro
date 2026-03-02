@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-Pro | 軽貨物業務管理システム</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sidebar-w:240px;--header-h:58px;
+  --glass:rgba(255,255,255,0.55);--glass-h:rgba(255,255,255,0.75);
+  --glass-s:rgba(255,255,255,0.45);--gb:rgba(255,255,255,0.8);
+  --blur:blur(18px);--blur-s:blur(10px);
+  --r:10px;--rl:16px;--rxl:22px;
+  --primary:#6366f1;--primary-d:#4f46e5;
+  --emerald:#059669;--amber:#d97706;--rose:#e11d48;--cyan:#0891b2;--orange:#ea580c;
+  --t:#111827;--t2:#4b5563;--t3:#9ca3af;
+  --shadow:0 8px 32px rgba(99,102,241,0.08);
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;color:var(--t);overflow:hidden}
+body{background:linear-gradient(135deg,#ede9fe 0%,#e0f2fe 40%,#fce7f3 100%)}
+/* BACKGROUND */
+.orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.45;animation:flt 22s infinite ease-in-out}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,#c7d2fe 0%,transparent 70%);top:-150px;left:-100px;animation-delay:0s}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,#fbcfe8 0%,transparent 70%);bottom:-120px;right:-80px;animation-delay:-8s}
+.orb3{width:550px;height:550px;background:radial-gradient(circle,#bae6fd 0%,transparent 70%);top:35%;left:30%;animation-delay:-15s}
+.orb4{width:350px;height:350px;background:radial-gradient(circle,#ddd6fe 0%,transparent 70%);bottom:5%;left:5%;animation-delay:-4s;opacity:0.5}
+@keyframes flt{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(25px,-25px) scale(1.06)}66%{transform:translate(-20px,18px) scale(0.94)}}
+.app{display:flex;height:100vh;position:relative;z-index:1}
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);height:100vh;background:rgba(255,255,255,0.5);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-right:1px solid rgba(255,255,255,0.7);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;overflow-x:hidden}
+.sidebar::-webkit-scrollbar{width:3px}.sidebar::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.1);border-radius:4px}
+.logo{padding:20px 18px;border-bottom:1px solid rgba(255,255,255,0.6)}
+.logo-t{font-size:18px;font-weight:800;background:linear-gradient(135deg,#6366f1,#8b5cf6,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-s{font-size:10px;color:var(--t3);margin-top:3px;letter-spacing:0.3px}
+.nav-sec{padding:6px 10px;margin-top:4px}
+.nav-sec-lbl{font-size:10px;font-weight:600;color:var(--t3);letter-spacing:1px;text-transform:uppercase;padding:0 8px;margin-bottom:3px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r);cursor:pointer;transition:all 0.2s;color:var(--t2);font-size:13px;font-weight:500;margin-bottom:2px;position:relative}
+.nav-item:hover{background:rgba(255,255,255,0.6);color:var(--t)}
+.nav-item.active{background:rgba(99,102,241,0.12);color:var(--primary);border:1px solid rgba(99,102,241,0.2);box-shadow:inset 0 1px 0 rgba(255,255,255,0.8)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:55%;background:var(--primary);border-radius:0 2px 2px 0}
+.nav-ic{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--rose);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:17px;text-align:center}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.header{height:var(--header-h);background:rgba(255,255,255,0.45);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-bottom:1px solid rgba(255,255,255,0.65);display:flex;align-items:center;padding:0 22px;gap:14px;flex-shrink:0}
+.hdr-title{flex:1}
+.pg-title{font-size:16px;font-weight:700;color:var(--t)}
+.pg-crumb{font-size:11px;color:var(--t3)}
+.hdr-acts{display:flex;align-items:center;gap:8px}
+.hdr-btn{width:34px;height:34px;background:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.8);border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;font-size:14px;position:relative;backdrop-filter:var(--blur-s)}
+.hdr-btn:hover{background:rgba(255,255,255,0.85)}
+.notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--rose);border-radius:50%;border:1.5px solid rgba(255,255,255,0.9)}
+.uavatar{width:34px;height:34px;background:linear-gradient(135deg,var(--primary),#8b5cf6);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer;color:#fff;box-shadow:0 2px 8px rgba(99,102,241,0.35)}
+.content{flex:1;overflow-y:auto;padding:22px}
+.content::-webkit-scrollbar{width:5px}.content::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.1);border-radius:4px}
+/* GLASS CARD */
+.card{background:rgba(255,255,255,0.55);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,0.75);border-radius:var(--rl);padding:18px;box-shadow:var(--shadow);transition:border-color 0.2s,background 0.2s}
+.card:hover{background:rgba(255,255,255,0.72);border-color:rgba(255,255,255,0.9)}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-ttl{font-size:14px;font-weight:600;color:var(--t)}
+.card-sub{font-size:11px;color:var(--t3);margin-top:2px}
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:rgba(255,255,255,0.55);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,0.75);border-radius:var(--rl);padding:16px;box-shadow:var(--shadow);transition:transform 0.2s,border-color 0.2s,background 0.2s;position:relative;overflow:hidden}
+.kpi:hover{transform:translateY(-2px);background:rgba(255,255,255,0.72);border-color:rgba(255,255,255,0.95)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.9),transparent)}
+.kpi-ic{font-size:20px;margin-bottom:8px}
+.kpi-val{font-size:24px;font-weight:800;color:var(--t);letter-spacing:-0.5px}
+.kpi-lbl{font-size:11px;color:var(--t3);margin-top:3px}
+.kpi-chg{font-size:10px;margin-top:5px;display:flex;align-items:center;gap:3px}
+.kpi-chg.up{color:var(--emerald)}.kpi-chg.dn{color:var(--rose)}
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:14px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 12px;font-size:10px;font-weight:600;color:var(--t3);letter-spacing:0.5px;text-transform:uppercase;border-bottom:1px solid rgba(0,0,0,0.06)}
+td{padding:10px 12px;border-bottom:1px solid rgba(0,0,0,0.05);color:var(--t2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.4)}
+/* BADGES */
+.bdg{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.bdg-g{background:rgba(5,150,105,0.1);color:#059669;border:1px solid rgba(5,150,105,0.25)}
+.bdg-y{background:rgba(217,119,6,0.1);color:#b45309;border:1px solid rgba(217,119,6,0.25)}
+.bdg-r{background:rgba(225,29,72,0.1);color:#e11d48;border:1px solid rgba(225,29,72,0.25)}
+.bdg-b{background:rgba(99,102,241,0.1);color:#6366f1;border:1px solid rgba(99,102,241,0.25)}
+.bdg-c{background:rgba(8,145,178,0.1);color:#0891b2;border:1px solid rgba(8,145,178,0.25)}
+.bdg-gray{background:rgba(0,0,0,0.05);color:var(--t3);border:1px solid rgba(0,0,0,0.1)}
+.bdg-o{background:rgba(234,88,12,0.1);color:#ea580c;border:1px solid rgba(234,88,12,0.25)}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 15px;border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;font-family:inherit}
+.btn-p{background:linear-gradient(135deg,var(--primary),#8b5cf6);color:#fff;box-shadow:0 4px 14px rgba(99,102,241,0.3)}
+.btn-p:hover{opacity:0.88;transform:translateY(-1px)}
+.btn-g{background:rgba(255,255,255,0.6);backdrop-filter:var(--blur-s);border:1px solid rgba(255,255,255,0.8);color:var(--t2)}
+.btn-g:hover{background:rgba(255,255,255,0.85);color:var(--t)}
+.btn-d{background:rgba(225,29,72,0.08);border:1px solid rgba(225,29,72,0.2);color:var(--rose)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px}
+/* FORM */
+.fg{margin-bottom:13px}
+.flbl{display:block;font-size:11px;font-weight:600;color:var(--t3);margin-bottom:5px;letter-spacing:0.3px}
+.finp,.fsel,.ftxt{width:100%;background:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.8);border-radius:var(--r);padding:9px 13px;color:var(--t);font-size:13px;outline:none;transition:border-color 0.2s,background 0.2s;font-family:inherit}
+.finp::placeholder{color:var(--t3)}.ftxt{resize:vertical;min-height:80px}
+.finp:focus,.fsel:focus,.ftxt:focus{border-color:var(--primary);background:rgba(255,255,255,0.85)}
+.fsel option{background:#ffffff}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(100,116,139,0.25);backdrop-filter:blur(8px);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s}
+.modal-ov.open{opacity:1;pointer-events:all}
+.modal{background:rgba(255,255,255,0.7);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,0.9);border-radius:var(--rxl);padding:26px;width:500px;max-width:95vw;max-height:85vh;overflow-y:auto;transform:scale(0.95);transition:transform 0.25s;box-shadow:0 20px 60px rgba(99,102,241,0.15)}
+.modal-ov.open .modal{transform:scale(1)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-ttl{font-size:15px;font-weight:700;color:var(--t)}
+.modal-cls{width:28px;height:28px;background:rgba(255,255,255,0.7);border:1px solid rgba(0,0,0,0.08);border-radius:var(--r);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--t2);transition:all 0.2s}
+.modal-cls:hover{background:rgba(225,29,72,0.1);color:var(--rose)}
+.modal-ftr{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06)}
+/* TABS */
+.tabs{display:flex;gap:3px;background:rgba(0,0,0,0.06);padding:3px;border-radius:var(--r);margin-bottom:18px;width:fit-content}
+.tab{padding:6px 16px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;color:var(--t3);transition:all 0.2s}
+.tab.active{background:rgba(255,255,255,0.8);color:var(--t);border:1px solid rgba(255,255,255,0.9);box-shadow:0 2px 6px rgba(0,0,0,0.06)}
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+.kb-col{background:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.6);border-radius:var(--rl);padding:12px;backdrop-filter:var(--blur-s)}
+.kb-col-hdr{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.kb-col-ttl{font-size:12px;font-weight:600;color:var(--t)}
+.kb-cnt{background:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.8);font-size:10px;padding:1px 6px;border-radius:10px;color:var(--t3)}
+.kb-card{background:rgba(255,255,255,0.6);backdrop-filter:var(--blur-s);border:1px solid rgba(255,255,255,0.85);border-radius:var(--r);padding:11px;margin-bottom:7px;cursor:pointer;transition:all 0.2s}
+.kb-card:hover{background:rgba(255,255,255,0.82);border-color:rgba(99,102,241,0.3);box-shadow:0 4px 12px rgba(99,102,241,0.1)}
+.kb-card-ttl{font-size:12px;font-weight:600;margin-bottom:7px;color:var(--t)}
+.kb-card-meta{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--t3)}
+.kb-add{width:100%;padding:7px;background:transparent;border:1px dashed rgba(0,0,0,0.15);border-radius:var(--r);color:var(--t3);font-size:11px;cursor:pointer;transition:all 0.2s;text-align:center;font-family:inherit}
+.kb-add:hover{border-color:var(--primary);color:var(--primary);background:rgba(99,102,241,0.05)}
+/* CALENDAR */
+.cal{background:rgba(255,255,255,0.55);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,0.75);border-radius:var(--rl);overflow:hidden;box-shadow:var(--shadow)}
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid rgba(0,0,0,0.06)}
+.cal-nav{display:flex;gap:6px}
+.cal-nav-btn{width:28px;height:28px;background:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.9);border-radius:var(--r);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--t2);transition:all 0.2s}
+.cal-nav-btn:hover{background:rgba(255,255,255,0.95)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-dow{text-align:center;padding:9px 4px;font-size:10px;font-weight:600;color:var(--t3);letter-spacing:0.5px;border-bottom:1px solid rgba(0,0,0,0.06)}
+.cal-day{min-height:86px;padding:6px;border-right:1px solid rgba(0,0,0,0.04);border-bottom:1px solid rgba(0,0,0,0.04);cursor:pointer;transition:background 0.2s}
+.cal-day:hover{background:rgba(255,255,255,0.5)}
+.cal-day.other{opacity:0.3}.cal-day.today{background:rgba(99,102,241,0.08)}
+.cal-dn{font-size:11px;font-weight:600;color:var(--t2);width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.cal-day.today .cal-dn{background:var(--primary);color:#fff}
+.cal-ev{font-size:9px;padding:2px 4px;border-radius:3px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ev-i{background:rgba(99,102,241,0.15);color:#6366f1}.ev-c{background:rgba(8,145,178,0.15);color:#0891b2}
+.ev-e{background:rgba(5,150,105,0.15);color:#059669}.ev-a{background:rgba(217,119,6,0.15);color:#d97706}
+.ev-r{background:rgba(225,29,72,0.15);color:#e11d48}
+/* MISC */
+.stat-bar{height:4px;background:rgba(0,0,0,0.08);border-radius:2px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:2px;transition:width 1s}
+.avatar{width:32px;height:32px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.tl{position:relative;padding-left:20px}
+.tl::before{content:'';position:absolute;left:6px;top:8px;bottom:0;width:1px;background:rgba(0,0,0,0.08)}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-item::before{content:'';position:absolute;left:-16px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--primary);border:2px solid white}
+.tl-time{font-size:10px;color:var(--t3);margin-bottom:1px}
+.tl-text{font-size:12px;color:var(--t2)}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block}
+.dot-g{background:var(--emerald)}.dot-y{background:var(--amber)}.dot-r{background:var(--rose)}.dot-b{background:var(--primary)}.dot-gray{background:var(--t3)}
+.toggle{position:relative;width:40px;height:22px}
+.toggle input{opacity:0;width:0;height:0}
+.tgl-s{position:absolute;inset:0;background:rgba(0,0,0,0.12);border-radius:11px;cursor:pointer;transition:0.25s;border:1px solid rgba(0,0,0,0.06)}
+.tgl-s::before{content:'';position:absolute;width:16px;height:16px;left:2px;top:2px;background:#fff;border-radius:50%;transition:0.25s;box-shadow:0 1px 4px rgba(0,0,0,0.15)}
+.toggle input:checked + .tgl-s{background:var(--primary);border-color:var(--primary-d)}
+.toggle input:checked + .tgl-s::before{transform:translateX(18px)}
+.search-bar{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.6);backdrop-filter:var(--blur-s);border:1px solid rgba(255,255,255,0.8);border-radius:var(--r);padding:7px 13px}
+.search-bar input{background:none;border:none;outline:none;color:var(--t);font-size:13px;flex:1;font-family:inherit}
+.search-bar input::placeholder{color:var(--t3)}
+.alert-w{padding:10px 13px;border-radius:var(--r);font-size:12px;display:flex;align-items:center;gap:8px;margin-bottom:14px;background:rgba(217,119,6,0.08);border:1px solid rgba(217,119,6,0.2);color:#92400e}
+.alert-i{background:rgba(8,145,178,0.08);border:1px solid rgba(8,145,178,0.2);color:#0369a1}
+.alert-d{background:rgba(225,29,72,0.08);border:1px solid rgba(225,29,72,0.2);color:#be123c}
+.chart-c{position:relative;height:200px}
+.info-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.05)}
+.info-item:last-child{border-bottom:none}
+.info-lbl{font-size:12px;color:var(--t3)}.info-val{font-size:13px;color:var(--t2);font-weight:500}
+.chk-item{display:flex;align-items:center;gap:9px;padding:9px 12px;background:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.75);border-radius:var(--r);font-size:13px;margin-bottom:6px}
+.chk-item input[type=checkbox]{accent-color:var(--primary);width:14px;height:14px}
+.chk-lbl{color:var(--t2);flex:1}
+.vh-card{background:rgba(255,255,255,0.55);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,0.75);border-radius:var(--rl);padding:16px;transition:all 0.2s;box-shadow:var(--shadow)}
+.vh-card:hover{background:rgba(255,255,255,0.72);border-color:rgba(255,255,255,0.95);transform:translateY(-2px)}
+.vh-plate{font-size:15px;font-weight:800;letter-spacing:2px;background:rgba(99,102,241,0.06);padding:4px 10px;border-radius:6px;display:inline-block;margin-bottom:9px;border:1px solid rgba(99,102,241,0.15);color:var(--primary)}
+.doc-item{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.55);backdrop-filter:var(--blur-s);border:1px solid rgba(255,255,255,0.75);border-radius:var(--r);cursor:pointer;transition:all 0.2s;margin-bottom:7px}
+.doc-item:hover{background:rgba(255,255,255,0.75);border-color:rgba(255,255,255,0.95)}
+.doc-ic{font-size:20px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:rgba(99,102,241,0.07);border-radius:var(--r);flex-shrink:0}
+.doc-nm{font-size:13px;font-weight:500;margin-bottom:2px;color:var(--t)}
+.doc-mt{font-size:10px;color:var(--t3)}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec-ttl{font-size:15px;font-weight:700;color:var(--t)}
+.divider{height:1px;background:rgba(0,0,0,0.07);margin:13px 0}
+.page{animation:fadeIn 0.25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.toast-c{position:fixed;bottom:18px;right:18px;z-index:200;display:flex;flex-direction:column;gap:6px}
+.toast{background:rgba(255,255,255,0.75);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.9);border-radius:var(--rl);padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12px;animation:slideIn 0.25s ease;min-width:220px;color:var(--t2);box-shadow:0 8px 24px rgba(99,102,241,0.12)}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+.rpt-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.rpt-cat-card{background:rgba(255,255,255,0.55);backdrop-filter:var(--blur-s);border:1px solid rgba(255,255,255,0.75);border-radius:var(--rl);padding:16px;cursor:pointer;transition:all 0.2s;text-align:center;box-shadow:var(--shadow)}
+.rpt-cat-card:hover{background:rgba(255,255,255,0.75);border-color:rgba(255,255,255,0.95);transform:translateY(-2px)}
+.rpt-cat-ic{font-size:26px;margin-bottom:8px}
+.rpt-cat-ttl{font-size:12px;font-weight:600;margin-bottom:3px;color:var(--t)}
+.rpt-cat-sub{font-size:11px;color:var(--t3)}
+.trn-item{background:rgba(255,255,255,0.55);backdrop-filter:var(--blur-s);border:1px solid rgba(255,255,255,0.75);border-radius:var(--rl);padding:13px;margin-bottom:8px;transition:all 0.2s}
+.trn-item:hover{background:rgba(255,255,255,0.75);border-color:rgba(255,255,255,0.95)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(0,0,0,0.05)}
+.setting-row:last-child{border-bottom:none}
+.setting-lbl{font-size:13px;font-weight:500;color:var(--t)}
+.setting-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.profile-ring{width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--primary),#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;margin-bottom:10px;box-shadow:0 4px 16px rgba(99,102,241,0.3);color:#fff}
+</style>
+</head>
+<body>
+<div class="orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="orb orb4"></div>
+</div>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <header class="header">
+      <div class="hdr-title">
+        <div class="pg-title" id="pgTitle">ダッシュボード</div>
+        <div class="pg-crumb" id="pgCrumb">LG-Pro / ダッシュボード</div>
+      </div>
+      <div class="hdr-acts">
+        <div class="hdr-btn" onclick="showToast('データを更新しました','🔄')">🔄</div>
+        <div class="hdr-btn" onclick="showToast('新しい通知が2件あります','🔔')">🔔<div class="notif-dot"></div></div>
+        <div class="uavatar">管</div>
+      </div>
+    </header>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+<div class="toast-c" id="toastC"></div>
+<div class="modal-ov" id="modalOv" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()" id="modalBody"></div>
+</div>
+
+<script>
+// ===== DATA =====
+const D = {
+  drivers:[
+    {id:1,name:'田中 太郎',kana:'タナカ タロウ',age:34,tel:'090-1234-5678',license:'普通',licExp:'2026-03-15',status:'稼働中',vehicle:'品川 500 あ 1234',joinDate:'2022-04-01',deliveries:1243,rating:4.8},
+    {id:2,name:'鈴木 次郎',kana:'スズキ ジロウ',age:28,tel:'090-2345-6789',license:'普通',licExp:'2027-08-20',status:'稼働中',vehicle:'品川 500 い 2345',joinDate:'2023-01-15',deliveries:876,rating:4.6},
+    {id:3,name:'佐藤 花子',kana:'サトウ ハナコ',age:31,tel:'090-3456-7890',license:'普通',licExp:'2025-12-10',status:'休憩中',vehicle:'品川 500 う 3456',joinDate:'2021-09-01',deliveries:2103,rating:4.9},
+    {id:4,name:'高橋 健一',kana:'タカハシ ケンイチ',age:45,tel:'090-4567-8901',license:'準中型',licExp:'2028-05-30',status:'稼働中',vehicle:'品川 500 え 4567',joinDate:'2020-06-01',deliveries:3456,rating:4.7},
+    {id:5,name:'伊藤 美咲',kana:'イトウ ミサキ',age:26,tel:'090-5678-9012',license:'普通',licExp:'2029-01-15',status:'未出勤',vehicle:'未割当',joinDate:'2024-03-01',deliveries:234,rating:4.5},
+    {id:6,name:'渡辺 浩二',kana:'ワタナベ コウジ',age:39,tel:'090-6789-0123',license:'普通',licExp:'2026-07-22',status:'稼働中',vehicle:'品川 500 お 5678',joinDate:'2022-11-01',deliveries:1567,rating:4.4},
+  ],
+  vehicles:[
+    {id:1,plate:'品川 500 あ 1234',type:'軽バン',maker:'スズキ',model:'エブリイ',year:2021,status:'稼働中',driver:'田中 太郎',mileage:45230,nextInsp:'2025-09-15',insExp:'2025-12-31',fuel:'ガソリン',color:'白'},
+    {id:2,plate:'品川 500 い 2345',type:'軽バン',maker:'ホンダ',model:'N-VAN',year:2022,status:'稼働中',driver:'鈴木 次郎',mileage:28760,nextInsp:'2026-01-20',insExp:'2026-03-31',fuel:'ガソリン',color:'黒'},
+    {id:3,plate:'品川 500 う 3456',type:'軽バン',maker:'ダイハツ',model:'ハイゼット',year:2020,status:'点検中',driver:'佐藤 花子',mileage:67890,nextInsp:'2025-07-10',insExp:'2025-12-31',fuel:'ガソリン',color:'シルバー'},
+    {id:4,plate:'品川 500 え 4567',type:'軽トラ',maker:'スズキ',model:'キャリイ',year:2019,status:'稼働中',driver:'高橋 健一',mileage:89340,nextInsp:'2025-11-30',insExp:'2026-01-31',fuel:'ガソリン',color:'白'},
+    {id:5,plate:'品川 500 お 5678',type:'軽バン',maker:'スバル',model:'サンバー',year:2023,status:'稼働中',driver:'渡辺 浩二',mileage:12430,nextInsp:'2026-03-15',insExp:'2026-06-30',fuel:'ガソリン',color:'白'},
+    {id:6,plate:'品川 500 か 6789',type:'軽バン',maker:'ニッサン',model:'NV100',year:2022,status:'未割当',driver:'未割当',mileage:34120,nextInsp:'2025-10-20',insExp:'2026-02-28',fuel:'ガソリン',color:'グレー'},
+  ],
+  cases:[
+    {id:'AN-001',client:'ヤマト商事株式会社',area:'品川区・港区',items:45,status:'進行中',driver:'田中 太郎',date:'2025-07-15',amount:125000,priority:'高'},
+    {id:'AN-002',client:'東京食品卸売株式会社',area:'渋谷区・新宿区',items:32,status:'完了',driver:'鈴木 次郎',date:'2025-07-14',amount:89000,priority:'通常'},
+    {id:'AN-003',client:'丸の内物流株式会社',area:'千代田区・中央区',items:67,status:'進行中',driver:'高橋 健一',date:'2025-07-15',amount:210000,priority:'高'},
+    {id:'AN-004',client:'株式会社フレッシュデリ',area:'目黒区・世田谷区',items:23,status:'待機中',driver:'未割当',date:'2025-07-16',amount:67000,priority:'低'},
+    {id:'AN-005',client:'首都圏電機販売株式会社',area:'江東区・墨田区',items:15,status:'完了',driver:'佐藤 花子',date:'2025-07-13',amount:45000,priority:'通常'},
+    {id:'AN-006',client:'グリーンマート株式会社',area:'杉並区・中野区',items:89,status:'進行中',driver:'渡辺 浩二',date:'2025-07-15',amount:280000,priority:'高'},
+  ],
+  reports:[
+    {id:'RP-001',type:'事故報告',title:'車両接触事故（軽微）',driver:'田中 太郎',date:'2025-07-10',status:'対応済',priority:'高'},
+    {id:'RP-002',type:'クレーム報告',title:'配送時間遅延によるクレーム',driver:'鈴木 次郎',date:'2025-07-12',status:'確認中',priority:'通常'},
+    {id:'RP-003',type:'メンテナンス報告',title:'エンジンオイル交換',driver:'高橋 健一',date:'2025-07-08',status:'完了',priority:'低'},
+    {id:'RP-004',type:'車両出庫報告',title:'品川 500 お 5678 出庫',driver:'渡辺 浩二',date:'2025-07-15',status:'完了',priority:'通常'},
+    {id:'RP-005',type:'車両返却報告',title:'品川 500 い 2345 返却',driver:'鈴木 次郎',date:'2025-07-14',status:'完了',priority:'通常'},
+  ],
+  invoices:[
+    {id:'INV-2025-045',client:'ヤマト商事株式会社',amount:125000,date:'2025-07-01',due:'2025-07-31',status:'未払'},
+    {id:'INV-2025-044',client:'東京食品卸売株式会社',amount:89000,date:'2025-06-30',due:'2025-07-30',status:'入金済'},
+    {id:'INV-2025-043',client:'丸の内物流株式会社',amount:210000,date:'2025-06-25',due:'2025-07-25',status:'入金済'},
+    {id:'INV-2025-042',client:'株式会社フレッシュデリ',amount:67000,date:'2025-06-20',due:'2025-07-20',status:'期限超過'},
+    {id:'INV-2025-041',client:'首都圏電機販売株式会社',amount:45000,date:'2025-06-15',due:'2025-07-15',status:'入金済'},
+  ],
+  tasks:{
+    todo:[
+      {id:1,title:'月次配送ルート見直し',tag:'業務改善',due:'7/20',priority:'高',assignee:'管理者'},
+      {id:2,title:'新規ドライバー面接',tag:'採用',due:'7/18',priority:'通常',assignee:'管理者'},
+      {id:3,title:'車検書類の更新',tag:'車両',due:'7/25',priority:'高',assignee:'田中'},
+    ],
+    inprog:[
+      {id:4,title:'7月分請求書作成',tag:'経理',due:'7/31',priority:'高',assignee:'管理者'},
+      {id:5,title:'ドライバー研修資料作成',tag:'研修',due:'7/22',priority:'通常',assignee:'管理者'},
+    ],
+    review:[
+      {id:6,title:'顧客先アンケート集計',tag:'業務',due:'7/17',priority:'低',assignee:'佐藤'},
+    ],
+    done:[
+      {id:7,title:'6月分売上集計',tag:'経理',due:'7/10',priority:'通常',assignee:'管理者'},
+      {id:8,title:'車両点検スケジュール作成',tag:'車両',due:'7/05',priority:'高',assignee:'高橋'},
+    ]
+  },
+  training:[
+    {id:1,title:'交通安全研修 2025年度',date:'2025-07-20',type:'必須',status:'予定',attendees:6,duration:'3時間'},
+    {id:2,title:'積み荷固定方法の基礎',date:'2025-07-10',type:'任意',status:'完了',attendees:4,duration:'1時間'},
+    {id:3,title:'顧客対応・マナー研修',date:'2025-06-25',type:'必須',status:'完了',attendees:6,duration:'2時間'},
+    {id:4,title:'スマートフォン業務アプリ操作',date:'2025-08-05',type:'任意',status:'予定',attendees:3,duration:'1.5時間'},
+    {id:5,title:'緊急時対応マニュアル確認',date:'2025-06-01',type:'必須',status:'完了',attendees:6,duration:'1時間'},
+  ],
+  rollcall:[
+    {driver:'田中 太郎',time:'08:02',vehicle:'品川 500 あ 1234',alcohol:0.00,health:'良好',status:'完了',type:'業務前'},
+    {driver:'鈴木 次郎',time:'08:15',vehicle:'品川 500 い 2345',alcohol:0.00,health:'良好',status:'完了',type:'業務前'},
+    {driver:'佐藤 花子',time:'08:30',vehicle:'品川 500 う 3456',alcohol:0.00,health:'頭痛あり',status:'要確認',type:'業務前'},
+    {driver:'高橋 健一',time:'07:55',vehicle:'品川 500 え 4567',alcohol:0.00,health:'良好',status:'完了',type:'業務前'},
+    {driver:'渡辺 浩二',time:'08:08',vehicle:'品川 500 お 5678',alcohol:0.00,health:'良好',status:'完了',type:'業務前'},
+  ],
+  clients:[
+    {id:1,name:'ヤマト商事株式会社',contact:'山田 部長',tel:'03-1234-5678',area:'品川区・港区',monthly:5,status:'契約中'},
+    {id:2,name:'東京食品卸売株式会社',contact:'佐々木 担当',tel:'03-2345-6789',area:'渋谷区・新宿区',monthly:4,status:'契約中'},
+    {id:3,name:'丸の内物流株式会社',contact:'中村 部長',tel:'03-3456-7890',area:'千代田区・中央区',monthly:8,status:'契約中'},
+    {id:4,name:'株式会社フレッシュデリ',contact:'小林 担当',tel:'03-4567-8901',area:'目黒区・世田谷区',monthly:2,status:'交渉中'},
+  ],
+};
+
+// ===== NAV CONFIG =====
+const NAV = [
+  {sec:'メイン',items:[
+    {id:'dashboard',ic:'📊',lbl:'ダッシュボード'},
+    {id:'tasks',ic:'✅',lbl:'タスク管理',badge:3},
+    {id:'schedule',ic:'📅',lbl:'スケジュール'},
+  ]},
+  {sec:'運営管理',items:[
+    {id:'dispatch',ic:'🚐',lbl:'配車管理'},
+    {id:'rollcall',ic:'📋',lbl:'点呼管理',badge:1},
+    {id:'payment',ic:'💴',lbl:'支払明細/請求書'},
+  ]},
+  {sec:'資産管理',items:[
+    {id:'vehicles',ic:'🚗',lbl:'車両管理'},
+    {id:'drivers',ic:'👤',lbl:'ドライバー管理'},
+    {id:'cases',ic:'📦',lbl:'案件管理'},
+    {id:'reports',ic:'📝',lbl:'報告管理',badge:2},
+  ]},
+  {sec:'管理・設定',items:[
+    {id:'training',ic:'🎓',lbl:'研修管理'},
+    {id:'documents',ic:'📁',lbl:'各種書類'},
+    {id:'company',ic:'🏢',lbl:'企業管理'},
+    {id:'settings',ic:'⚙️',lbl:'設定'},
+  ]},
+];
+
+const PAGES = {
+  dashboard:'ダッシュボード',tasks:'タスク管理',schedule:'スケジュール',
+  dispatch:'配車管理',rollcall:'点呼管理',payment:'支払明細/請求書',
+  vehicles:'車両管理',drivers:'ドライバー管理',cases:'案件管理',
+  reports:'報告管理',training:'研修管理',documents:'各種書類',
+  company:'企業管理',settings:'設定'
+};
+
+let cur = 'dashboard';
+let charts_inst = {};
+
+// ===== SIDEBAR =====
+function buildSidebar(){
+  const sb = document.getElementById('sidebar');
+  let html = `<div class="logo"><div class="logo-t">🚐 LG-Pro</div><div class="logo-s">軽貨物業務管理システム</div></div>`;
+  NAV.forEach(sec=>{
+    html += `<div class="nav-sec"><div class="nav-sec-lbl">${sec.sec}</div>`;
+    sec.items.forEach(it=>{
+      const bdg = it.badge ? `<span class="nav-badge">${it.badge}</span>` : '';
+      html += `<div class="nav-item${cur===it.id?' active':''}" onclick="nav('${it.id}')" id="nav-${it.id}"><span class="nav-ic">${it.ic}</span>${it.lbl}${bdg}</div>`;
+    });
+    html += `</div>`;
+  });
+  sb.innerHTML = html;
+}
+
+function nav(page){
+  cur = page;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const el = document.getElementById('nav-'+page);
+  if(el) el.classList.add('active');
+  document.getElementById('pgTitle').textContent = PAGES[page]||page;
+  document.getElementById('pgCrumb').textContent = `LG-Pro / ${PAGES[page]||page}`;
+  Object.values(charts_inst).forEach(c=>{try{c.destroy()}catch(e){}});
+  charts_inst = {};
+  const content = document.getElementById('content');
+  content.innerHTML = `<div class="page">${renders[page]?renders[page]():''}</div>`;
+  if(page==='dashboard') initDashCharts();
+  if(page==='payment') initPayChart();
+}
+
+// ===== RENDER FUNCTIONS =====
+const renders = {
+
+dashboard:()=>`
+<div class="kpi-grid">
+  <div class="kpi ind"><div class="kpi-ic">📦</div><div class="kpi-val">142</div><div class="kpi-lbl">本日の配送件数</div><div class="kpi-chg up">▲ 12% 昨日比</div></div>
+  <div class="kpi cyn"><div class="kpi-ic">👤</div><div class="kpi-val">5</div><div class="kpi-lbl">稼働ドライバー数</div><div class="kpi-chg up">▲ 1名 昨日比</div></div>
+  <div class="kpi emr"><div class="kpi-ic">🚐</div><div class="kpi-val">5</div><div class="kpi-lbl">稼働車両数</div><div class="kpi-chg" style="color:var(--t3)">— 昨日と同数</div></div>
+  <div class="kpi amb"><div class="kpi-ic">💴</div><div class="kpi-val">¥816K</div><div class="kpi-lbl">今月売上</div><div class="kpi-chg up">▲ 8.3% 先月比</div></div>
+  <div class="kpi ros"><div class="kpi-ic">⚠️</div><div class="kpi-val">2</div><div class="kpi-lbl">未対応報告</div><div class="kpi-chg dn">▲ 1件 昨日比</div></div>
+</div>
+<div class="g21" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-hdr"><div><div class="card-ttl">月間売上推移</div><div class="card-sub">直近6ヶ月</div></div></div>
+    <div class="chart-c"><canvas id="chartRevenue"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">本日の稼働状況</div></div>
+    ${D.drivers.map(d=>`
+    <div class="info-item">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="dot ${d.status==='稼働中'?'dot-g':d.status==='休憩中'?'dot-y':'dot-gray'}"></span>
+        <span style="font-size:12px">${d.name}</span>
+      </div>
+      <span class="bdg ${d.status==='稼働中'?'bdg-g':d.status==='休憩中'?'bdg-y':'bdg-gray'}" style="font-size:10px">${d.status}</span>
+    </div>`).join('')}
+  </div>
+</div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">最近のアクティビティ</div></div>
+    <div class="tl">
+      <div class="tl-item"><div class="tl-time">08:30</div><div class="tl-text">佐藤 花子 が業務前点呼を完了（要確認）</div></div>
+      <div class="tl-item"><div class="tl-time">08:15</div><div class="tl-text">鈴木 次郎 が業務前点呼を完了</div></div>
+      <div class="tl-item"><div class="tl-time">08:08</div><div class="tl-text">渡辺 浩二 が出庫報告を提出</div></div>
+      <div class="tl-item"><div class="tl-time">08:02</div><div class="tl-text">田中 太郎 が業務前点呼を完了</div></div>
+      <div class="tl-item"><div class="tl-time">07:55</div><div class="tl-text">高橋 健一 が業務前点呼を完了</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">進行中の案件</div></div>
+    ${D.cases.filter(c=>c.status==='進行中').map(c=>`
+    <div class="info-item">
+      <div><div style="font-size:12px;font-weight:600">${c.client.substring(0,12)}</div><div style="font-size:10px;color:var(--t3)">${c.area}</div></div>
+      <div style="text-align:right"><div style="font-size:12px;font-weight:700">¥${(c.amount/1000).toFixed(0)}K</div><span class="bdg bdg-b" style="font-size:9px">${c.driver.split(' ')[0]}</span></div>
+    </div>`).join('')}
+  </div>
+</div>`,
+
+tasks:()=>`
+<div class="sec-hdr">
+  <div class="sec-ttl">タスク管理</div>
+  <button class="btn btn-p btn-sm" onclick="openModal('task')">＋ タスク追加</button>
+</div>
+<div class="kanban">
+  <div class="kb-col">
+    <div class="kb-col-hdr"><span class="dot dot-gray"></span><span class="kb-col-ttl">未着手</span><span class="kb-cnt">${D.tasks.todo.length}</span></div>
+    ${D.tasks.todo.map(t=>`<div class="kb-card" onclick="showToast('タスクを選択しました','✅')"><div class="kb-card-ttl">${t.title}</div><div class="kb-card-meta"><span class="bdg bdg-${t.priority==='高'?'r':t.priority==='通常'?'b':'gray'}" style="font-size:9px">${t.priority}</span><span style="margin-left:auto">${t.due}</span></div></div>`).join('')}
+    <button class="kb-add" onclick="openModal('task')">＋ 追加</button>
+  </div>
+  <div class="kb-col">
+    <div class="kb-col-hdr"><span class="dot dot-b"></span><span class="kb-col-ttl">進行中</span><span class="kb-cnt">${D.tasks.inprog.length}</span></div>
+    ${D.tasks.inprog.map(t=>`<div class="kb-card" onclick="showToast('タスクを選択しました','✅')"><div class="kb-card-ttl">${t.title}</div><div class="kb-card-meta"><span class="bdg bdg-${t.priority==='高'?'r':t.priority==='通常'?'b':'gray'}" style="font-size:9px">${t.priority}</span><span style="margin-left:auto">${t.due}</span></div></div>`).join('')}
+    <button class="kb-add" onclick="openModal('task')">＋ 追加</button>
+  </div>
+  <div class="kb-col">
+    <div class="kb-col-hdr"><span class="dot dot-y"></span><span class="kb-col-ttl">確認中</span><span class="kb-cnt">${D.tasks.review.length}</span></div>
+    ${D.tasks.review.map(t=>`<div class="kb-card" onclick="showToast('タスクを選択しました','✅')"><div class="kb-card-ttl">${t.title}</div><div class="kb-card-meta"><span class="bdg bdg-${t.priority==='高'?'r':t.priority==='通常'?'b':'gray'}" style="font-size:9px">${t.priority}</span><span style="margin-left:auto">${t.due}</span></div></div>`).join('')}
+    <button class="kb-add" onclick="openModal('task')">＋ 追加</button>
+  </div>
+  <div class="kb-col">
+    <div class="kb-col-hdr"><span class="dot dot-g"></span><span class="kb-col-ttl">完了</span><span class="kb-cnt">${D.tasks.done.length}</span></div>
+    ${D.tasks.done.map(t=>`<div class="kb-card" style="opacity:0.6"><div class="kb-card-ttl" style="text-decoration:line-through">${t.title}</div><div class="kb-card-meta"><span class="bdg bdg-g" style="font-size:9px">完了</span><span style="margin-left:auto">${t.due}</span></div></div>`).join('')}
+  </div>
+</div>`,
+
+schedule:()=>{
+  const days=['日','月','火','水','木','金','土'];
+  const events={
+    3:[{t:'AM配送 田中',c:'ev-i'},{t:'点呼 08:00',c:'ev-e'}],
+    7:[{t:'車検 品川500あ',c:'ev-a'}],
+    10:[{t:'研修会 13:00',c:'ev-c'}],
+    15:[{t:'AM配送 全員',c:'ev-i'},{t:'月次MTG',c:'ev-r'}],
+    18:[{t:'請求締め切り',c:'ev-a'}],
+    20:[{t:'交通安全研修',c:'ev-c'}],
+    22:[{t:'車両点検',c:'ev-e'}],
+    28:[{t:'月末処理',c:'ev-r'}],
+  };
+  let cal=`<div class="sec-hdr"><div class="sec-ttl">スケジュール <span style="font-size:13px;color:var(--t3);font-weight:400">2025年7月</span></div><div style="display:flex;gap:8px"><button class="btn btn-g btn-sm">◀ 前月</button><button class="btn btn-g btn-sm">翌月 ▶</button><button class="btn btn-p btn-sm" onclick="openModal('schedule')">＋ 予定追加</button></div></div>`;
+  cal+=`<div class="cal"><div class="cal-hdr"><div style="font-size:15px;font-weight:700">2025年 7月</div></div><div class="cal-grid">`;
+  days.forEach(d=>cal+=`<div class="cal-dow">${d}</div>`);
+  // July 2025 starts on Tuesday (2)
+  for(let i=0;i<2;i++) cal+=`<div class="cal-day other"><div class="cal-dn">${29+i}</div></div>`;
+  for(let d=1;d<=31;d++){
+    const isToday=d===15;
+    cal+=`<div class="cal-day${isToday?' today':''}"><div class="cal-dn">${d}</div>`;
+    (events[d]||[]).forEach(e=>cal+=`<div class="cal-ev ${e.c}">${e.t}</div>`);
+    cal+=`</div>`;
+  }
+  for(let i=1;i<=5;i++) cal+=`<div class="cal-day other"><div class="cal-dn">${i}</div></div>`;
+  cal+=`</div></div>`;
+  return cal;
+},
+
+dispatch:()=>`
+<div class="sec-hdr">
+  <div class="sec-ttl">配車管理 <span style="font-size:13px;color:var(--t3);font-weight:400">2025年7月15日</span></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-g btn-sm">◀ 前日</button>
+    <button class="btn btn-g btn-sm">翌日 ▶</button>
+    <button class="btn btn-p btn-sm" onclick="openModal('dispatch')">＋ 配車登録</button>
+  </div>
+</div>
+<div class="alert-w" style="margin-bottom:16px">⚠️ 伊藤 美咲 ドライバーが未出勤です。配車の確認をしてください。</div>
+<div class="card">
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>ドライバー</th><th>車両</th><th>エリア</th><th>案件</th><th>出発時刻</th><th>帰着予定</th><th>ステータス</th><th>操作</th></tr></thead>
+      <tbody>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">田</div>田中 太郎</div></td><td>品川 500 あ 1234</td><td>品川区・港区</td><td>ヤマト商事</td><td>08:30</td><td>17:00</td><td><span class="bdg bdg-g">稼働中</span></td><td><button class="btn btn-g btn-xs" onclick="showToast('詳細を表示します','📋')">詳細</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="background:linear-gradient(135deg,#06b6d4,#0ea5e9)">鈴</div>鈴木 次郎</div></td><td>品川 500 い 2345</td><td>渋谷区・新宿区</td><td>東京食品卸売</td><td>08:45</td><td>17:30</td><td><span class="bdg bdg-g">稼働中</span></td><td><button class="btn btn-g btn-xs" onclick="showToast('詳細を表示します','📋')">詳細</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="background:linear-gradient(135deg,#10b981,#34d399)">佐</div>佐藤 花子</div></td><td>品川 500 う 3456</td><td>目黒区・世田谷区</td><td>フレッシュデリ</td><td>09:00</td><td>16:00</td><td><span class="bdg bdg-y">休憩中</span></td><td><button class="btn btn-g btn-xs" onclick="showToast('詳細を表示します','📋')">詳細</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="background:linear-gradient(135deg,#f59e0b,#fcd34d)">高</div>高橋 健一</div></td><td>品川 500 え 4567</td><td>千代田区・中央区</td><td>丸の内物流</td><td>07:45</td><td>18:00</td><td><span class="bdg bdg-g">稼働中</span></td><td><button class="btn btn-g btn-xs" onclick="showToast('詳細を表示します','📋')">詳細</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="background:linear-gradient(135deg,#f43f5e,#fb7185)">渡</div>渡辺 浩二</div></td><td>品川 500 お 5678</td><td>杉並区・中野区</td><td>グリーンマート</td><td>08:15</td><td>17:45</td><td><span class="bdg bdg-g">稼働中</span></td><td><button class="btn btn-g btn-xs" onclick="showToast('詳細を表示します','📋')">詳細</button></td></tr>
+        <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="background:rgba(255,255,255,0.1)">伊</div>伊藤 美咲</div></td><td>未割当</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="bdg bdg-gray">未出勤</span></td><td><button class="btn btn-g btn-xs" onclick="openModal('dispatch')">配車</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>`,
+
+rollcall:()=>`
+<div class="sec-hdr">
+  <div class="sec-ttl">点呼管理</div>
+  <button class="btn btn-p btn-sm" onclick="openModal('rollcall')">＋ 点呼記録</button>
+</div>
+<div class="tabs" id="rcTabs">
+  <div class="tab active" onclick="rcTab(this,0)">業務前点呼</div>
+  <div class="tab" onclick="rcTab(this,1)">業務後点呼</div>
+  <div class="tab" onclick="rcTab(this,2)">日常点検</div>
+</div>
+<div id="rcContent">
+  <div class="alert-w">⚠️ 佐藤 花子 の健康状態に要確認項目があります。</div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>ドライバー</th><th>点呼時刻</th><th>車両</th><th>アルコール値</th><th>健康状態</th><th>ステータス</th><th>操作</th></tr></thead>
+        <tbody>
+          ${D.rollcall.map(r=>`<tr>
+            <td><strong>${r.driver}</strong></td>
+            <td>${r.time}</td>
+            <td style="font-size:11px">${r.vehicle}</td>
+            <td><span style="color:${r.alcohol===0?'#34d399':'#fb7185'}">${r.alcohol.toFixed(2)} mg/L</span></td>
+            <td>${r.health}</td>
+            <td><span class="bdg ${r.status==='完了'?'bdg-g':'bdg-y'}">${r.status}</span></td>
+            <td><button class="btn btn-g btn-xs" onclick="showToast('詳細を表示します','📋')">詳細</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>`,
+
+payment:()=>`
+<div class="sec-hdr">
+  <div class="sec-ttl">支払明細 / 請求書</div>
+  <button class="btn btn-p btn-sm" onclick="openModal('invoice')">＋ 請求書作成</button>
+</div>
+<div class="g3" style="margin-bottom:20px">
+  <div class="kpi emr" style="padding:16px"><div class="kpi-ic">💰</div><div class="kpi-val">¥536K</div><div class="kpi-lbl">入金済（今月）</div></div>
+  <div class="kpi amb" style="padding:16px"><div class="kpi-ic">⏳</div><div class="kpi-val">¥125K</div><div class="kpi-lbl">未払</div></div>
+  <div class="kpi ros" style="padding:16px"><div class="kpi-ic">🚨</div><div class="kpi-val">¥67K</div><div class="kpi-lbl">期限超過</div></div>
+</div>
+<div class="card">
+  <div class="card-hdr"><div class="card-ttl">請求書一覧</div><div class="search-bar" style="width:200px"><span>🔍</span><input placeholder="検索..."></div></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>請求番号</th><th>取引先</th><th>請求金額</th><th>請求日</th><th>支払期日</th><th>ステータス</th><th>操作</th></tr></thead>
+      <tbody>
+        ${D.invoices.map(inv=>`<tr>
+          <td style="font-family:monospace;color:#a5b4fc">${inv.id}</td>
+          <td>${inv.client}</td>
+          <td style="font-weight:700">¥${inv.amount.toLocaleString()}</td>
+          <td>${inv.date}</td>
+          <td>${inv.due}</td>
+          <td><span class="bdg ${inv.status==='入金済'?'bdg-g':inv.status==='期限超過'?'bdg-r':'bdg-y'}">${inv.status}</span></td>
+          <td style="display:flex;gap:5px">
+            <button class="btn btn-g btn-xs" onclick="showToast('PDFを生成します','📄')">PDF</button>
+            <button class="btn btn-g btn-xs" onclick="showToast('メールを送信します','📧')">送信</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>`,
+
+vehicles:()=>`
+<div class="sec-hdr">
+  <div class="sec-ttl">車両管理</div>
+  <button class="btn btn-p btn-sm" onclick="openModal('vehicle')">＋ 車両登録</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+  ${D.vehicles.map(v=>`
+  <div class="vh-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div class="vh-plate">${v.plate}</div>
+      <span class="bdg ${v.status==='稼働中'?'bdg-g':v.status==='点検中'?'bdg-y':'bdg-gray'}">${v.status}</span>
+    </div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:12px">${v.maker} ${v.model} (${v.year}年式)</div>
+    <div class="info-item"><div class="info-lbl">担当ドライバー</div><div class="info-val">${v.driver}</div></div>
+    <div class="info-item"><div class="info-lbl">走行距離</div><div class="info-val">${v.mileage.toLocaleString()} km</div></div>
+    <div class="info-item"><div class="info-lbl">次回車検</div><div class="info-val">${v.nextInsp}</div></div>
+    <div class="info-item"><div class="info-lbl">保険満了</div><div class="info-val">${v.insExp}</div></div>
+    <div style="display:flex;gap:6px;margin-top:12px">
+      <button class="btn btn-g btn-xs" style="flex:1" onclick="showToast('${v.plate} の詳細を表示','🚐')">詳細</button>
+      <button class="btn btn-g btn-xs" style="flex:1" onclick="showToast('点検記録を表示','🔧')">点検記録</button>
+    </div>
+  </div>`).join('')}
+</div>`,
+
+drivers:()=>`
+<div class="sec-hdr">
+  <div class="sec-ttl">ドライバー管理</div>
+  <div style="display:flex;gap:8px">
+    <div class="search-bar"><span>🔍</span><input placeholder="ドライバーを検索..."></div>
+    <button class="btn btn-p btn-sm" onclick="openModal('driver')">＋ ドライバー登録</button>
+  </div>
+</div>
+<div class="card">
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>氏名</th><th>年齢</th><th>免許種別</th><th>免許有効期限</th><th>担当車両</th><th>配送実績</th><th>ステータス</th><th>操作</th></tr></thead>
+      <tbody>
+        ${D.drivers.map(d=>`<tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">${d.name[0]}</div>
+              <div><div style="font-weight:600;font-size:13px">${d.name}</div><div style="font-size:10px;color:var(--t3)">${d.kana}</div></div>
+            </div>
+          </td>
+          <td>${d.age}歳</td>
+          <td>${d.license}</td>
+          <td>${d.licExp}</td>
+          <td style="font-size:11px">${d.vehicle}</td>
+          <td>${d.deliveries.toLocaleString()}件</td>
+          <td><span class="bdg ${d.status==='稼働中'?'bdg-g':d.status==='休憩中'?'bdg-y':'bdg-gray'}">${d.status}</span></td>
+          <td style="display:flex;gap:4px">
+            <button class="btn btn-g btn-xs" onclick="showToast('${d.name} の詳細を表示','👤')">詳細</button>
+            <button class="btn btn-g btn-xs" onclick="showToast('${d.name} を編集','✏️')">編集</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>`,
+
+cases:()=>`
+<div class="sec-hdr">
+  <div class="sec-ttl">案件管理</div>
+  <div style="display:flex;gap:8px">
+    <div class="search-bar"><span>🔍</span><input placeholder="案件を検索..."></div>
+    <button class="btn btn-p btn-sm" onclick="openModal('case')">＋ 案件登録</button>
+  </div>
+</div>
+<div class="g3" style="margin-bottom:20px">
+  <div class="kpi ind" style="padding:14px"><div style="font-size:11px;color:var(--t3)">進行中</div><div class="kpi-val" style="font-size:22px">3</div></div>
+  <div class="kpi emr" style="padding:14px"><div style="font-size:11px;color:var(--t3)">完了</div><div class="kpi-val" style="font-size:22px">2</div></div>
+  <div class="kpi amb" style="padding:14px"><div style="font-size:11px;color:var(--t3)">待機中</div><div class="kpi-val" style="font-size:22px">1</div></div>
+</div>
+<div class="card">
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>案件ID</th><th>取引先</th><th>エリア</th><th>荷物数</th><th>担当ドライバー</th><th>配送日</th><th>金額</th><th>優先度</th><th>ステータス</th><th>操作</th></tr></thead>
+      <tbody>
+        ${D.cases.map(c=>`<tr>
+          <td style="font-family:monospace;color:#a5b4fc;font-size:11px">${c.id}</td>
+          <td style="font-weight:600;font-size:12px">${c.client.substring(0,10)}</td>
+          <td style="font-size:11px">${c.area}</td>
+          <td>${c.items}個</td>
+          <td>${c.driver}</td>
+          <td>${c.date}</td>
+          <td style="font-weight:700">¥${c.amount.toLocaleString()}</td>
+          <td><span class="bdg ${c.priority==='高'?'bdg-r':c.priority==='低'?'bdg-gray':'bdg-b'}">${c.priority}</span></td>
+          <td><span class="bdg ${c.status==='進行中'?'bdg-b':c.status==='完了'?'bdg-g':'bdg-y'}">${c.status}</span></td>
+          <td><button class="btn btn-g btn-xs" onclick="showToast('${c.id} の詳細を表示','📦')">詳細</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>`,
+
+reports:()=>`
+<div class="sec-hdr">
+  <div class="sec-ttl">報告管理</div>
+  <button class="btn btn-p btn-sm" onclick="openModal('report')">＋ 報告書作成</button>
+</div>
+<div class="rpt-cat">
+  <div class="rpt-cat-card" onclick="showToast('事故報告を選択','🚨')"><div class="rpt-cat-ic">🚨</div><div class="rpt-cat-ttl">事故報告</div><div class="rpt-cat-sub">1件</div></div>
+  <div class="rpt-cat-card" onclick="showToast('クレーム報告を選択','😤')"><div class="rpt-cat-ic">📢</div><div class="rpt-cat-ttl">クレーム報告</div><div class="rpt-cat-sub">1件</div></div>
+  <div class="rpt-cat-card" onclick="showToast('メンテナンス報告を選択','🔧')"><div class="rpt-cat-ic">🔧</div><div class="rpt-cat-ttl">メンテナンス報告</div><div class="rpt-cat-sub">1件</div></div>
+  <div class="rpt-cat-card" onclick="showToast('車両出庫報告を選択','🚐')"><div class="rpt-cat-ic">🚐</div><div class="rpt-cat-ttl">車両出庫報告</div><div class="rpt-cat-sub">5件（本日）</div></div>
+  <div class="rpt-cat-card" onclick="showToast('車両返却報告を選択','🅿️')"><div class="rpt-cat-ic">🅿️</div><div class="rpt-cat-ttl">車両返却報告</div><div class="rpt-cat-sub">3件（本日）</div></div>
+</div>
+<div class="sec-ttl" style="margin-bottom:14px">最近の報告</div>
+<div class="card">
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>報告ID</th><th>種別</th><th>タイトル</th><th>ドライバー</th><th>日付</th><th>優先度</th><th>ステータス</th><th>操作</th></tr></thead>
+      <tbody>
+        ${D.reports.map(r=>`<tr>
+          <td style="font-family:monospace;color:#a5b4fc;font-size:11px">${r.id}</td>
+          <td><span class="bdg ${r.type.includes('事故')?'bdg-r':r.type.includes('クレーム')?'bdg-o':r.type.includes('メンテ')?'bdg-c':'bdg-b'}" style="font-size:10px">${r.type}</span></td>
+          <td style="font-size:12px">${r.title}</td>
+          <td>${r.driver}</td>
+          <td>${r.date}</td>
+          <td><span class="bdg ${r.priority==='高'?'bdg-r':r.priority==='低'?'bdg-gray':'bdg-b'}">${r.priority}</span></td>
+          <td><span class="bdg ${r.status==='完了'||r.status==='対応済'?'bdg-g':r.status==='確認中'?'bdg-y':'bdg-gray'}">${r.status}</span></td>
+          <td><button class="btn btn-g btn-xs" onclick="showToast('${r.id} の詳細を表示','📝')">詳細</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>`,
+
+training:()=>`
+<div class="sec-hdr">
+  <div class="sec-ttl">研修管理</div>
+  <button class="btn btn-p btn-sm" onclick="openModal('training')">＋ 研修登録</button>
+</div>
+<div class="g2" style="margin-bottom:20px">
+  <div class="card"><div class="card-hdr"><div class="card-ttl">研修完了率</div></div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:24px;padding:10px 0">
+      <div style="text-align:center"><div style="font-size:36px;font-weight:800;color:#34d399">60%</div><div style="font-size:12px;color:var(--t3)">必須研修</div></div>
+      <div style="text-align:center"><div style="font-size:36px;font-weight:800;color:#a5b4fc">40%</div><div style="font-size:12px;color:var(--t3)">任意研修</div></div>
+    </div>
+    <div class="stat-bar" style="margin-top:8px"><div class="stat-bar-fill" style="width:60%;background:linear-gradient(90deg,var(--emerald),#34d399)"></div></div>
+  </div>
+  <div class="card"><div class="card-hdr"><div class="card-ttl">今後の研修</div></div>
+    <div class="info-item"><div class="info-lbl">交通安全研修</div><div class="info-val">2025/7/20</div></div>
+    <div class="info-item"><div class="info-lbl">スマホアプリ操作研修</div><div class="info-val">2025/8/5</div></div>
+  </div>
+</div>
+${D.training.map(t=>`
+<div class="trn-item">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="font-size:24px">${t.type==='必須'?'📌':'📖'}</div>
+      <div>
+        <div style="font-size:13px;font-weight:600">${t.title}</div>
+        <div style="font-size:11px;color:var(--t3)">${t.date} ／ ${t.duration} ／ 参加予定: ${t.attendees}名</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="bdg ${t.type==='必須'?'bdg-r':'bdg-b'}">${t.type}</span>
+      <span class="bdg ${t.status==='完了'?'bdg-g':'bdg-y'}">${t.status}</span>
+      <button class="btn btn-g btn-xs" onclick="showToast('詳細を表示','🎓')">詳細</button>
+    </div>
+  </div>
+</div>`).join('')}`,
+
+documents:()=>`
+<div class="sec-hdr">
+  <div class="sec-ttl">各種書類</div>
+  <button class="btn btn-p btn-sm" onclick="showToast('書類をアップロード','📁')">＋ アップロード</button>
+</div>
+<div class="g2">
+  <div>
+    <div class="sec-ttl" style="font-size:13px;margin-bottom:12px;color:var(--t3)">📋 点呼・点検書類</div>
+    <div class="doc-item"><div class="doc-ic">📋</div><div class="doc-info"><div class="doc-nm">業務前点呼記録簿テンプレート</div><div class="doc-mt">更新日: 2025/06/01 ／ PDF</div></div><button class="btn btn-g btn-xs" onclick="showToast('ダウンロード中','⬇️')">DL</button></div>
+    <div class="doc-item"><div class="doc-ic">📋</div><div class="doc-info"><div class="doc-nm">業務後点呼記録簿テンプレート</div><div class="doc-mt">更新日: 2025/06/01 ／ PDF</div></div><button class="btn btn-g btn-xs" onclick="showToast('ダウンロード中','⬇️')">DL</button></div>
+    <div class="doc-item"><div class="doc-ic">🔧</div><div class="doc-info"><div class="doc-nm">日常点検チェックリスト</div><div class="doc-mt">更新日: 2025/05/15 ／ Excel</div></div><button class="btn btn-g btn-xs" onclick="showToast('ダウンロード中','⬇️')">DL</button></div>
+    <div class="sec-ttl" style="font-size:13px;margin-bottom:12px;margin-top:16px;color:var(--t3)">🚐 車両関連書類</div>
+    <div class="doc-item"><div class="doc-ic">📄</div><div class="doc-info"><div class="doc-nm">車両管理台帳</div><div class="doc-mt">更新日: 2025/07/01 ／ Excel</div></div><button class="btn btn-g btn-xs" onclick="showToast('ダウンロード中','⬇️')">DL</button></div>
+    <div class="doc-item"><div class="doc-ic">📄</div><div class="doc-info"><div class="doc-nm">事故報告書テンプレート</div><div class="doc-mt">更新日: 2025/04/01 ／ Word</div></div><button class="btn btn-g btn-xs" onclick="showToast('ダウンロード中','⬇️')">DL</button></div>
+  </div>
+  <div>
+    <div class="sec-ttl" style="font-size:13px;margin-bottom:12px;color:var(--t3)">💴 経理書類</div>
+    <div class="doc-item"><div class="doc-ic">📊</div><div class="doc-info"><div class="doc-nm">請求書テンプレート</div><div class="doc-mt">更新日: 2025/04/01 ／ Excel</div></div><button class="btn btn-g btn-xs" onclick="showToast('ダウンロード中','⬇️')">DL</button></div>
+    <div class="doc-item"><div class="doc-ic">📊</div><div class="doc-info"><div class="doc-nm">支払明細書テンプレート</div><div class="doc-mt">更新日: 2025/04/01 ／ Excel</div></div><button class="btn btn-g btn-xs" onclick="showToast('ダウンロード中','⬇️')">DL</button></div>
+    <div class="sec-ttl" style="font-size:13px;margin-bottom:12px;margin-top:16px;color:var(--t3)">👤 人事書類</div>
+    <div class="doc-item"><div class="doc-ic">📝</div><div class="doc-info"><div class="doc-nm">ドライバー登録申請書</div><div class="doc-mt">更新日: 2025/04/01 ／ PDF</div></div><button class="btn btn-g btn-xs" onclick="showToast('ダウンロード中','⬇️')">DL</button></div>
+    <div class="doc-item"><div class="doc-ic">📝</div><div class="doc-info"><div class="doc-nm">研修受講確認書</div><div class="doc-mt">更新日: 2025/04/01 ／ PDF</div></div><button class="btn btn-g btn-xs" onclick="showToast('ダウンロード中','⬇️')">DL</button></div>
+    <div class="doc-item"><div class="doc-ic">📝</div><div class="doc-info"><div class="doc-nm">誓約書テンプレート</div><div class="doc-mt">更新日: 2025/04/01 ／ Word</div></div><button class="btn btn-g btn-xs" onclick="showToast('ダウンロード中','⬇️')">DL</button></div>
+  </div>
+</div>`,
+
+company:()=>`
+<div class="sec-hdr"><div class="sec-ttl">企業管理</div><button class="btn btn-p btn-sm" onclick="showToast('保存しました','💾')">保存</button></div>
+<div class="g12">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">企業プロフィール</div></div>
+    <div style="text-align:center;margin-bottom:20px">
+      <div class="profile-ring" style="margin:0 auto">🏢</div>
+      <div style="font-size:15px;font-weight:700">株式会社 LG-Pro</div>
+      <div style="font-size:11px;color:var(--t3)">軽貨物運送業</div>
+    </div>
+    <div class="info-item"><div class="info-lbl">法人番号</div><div class="info-val">1234567890123</div></div>
+    <div class="info-item"><div class="info-lbl">設立年月日</div><div class="info-val">2018年4月1日</div></div>
+    <div class="info-item"><div class="info-lbl">代表取締役</div><div class="info-val">山田 一郎</div></div>
+    <div class="info-item"><div class="info-lbl">従業員数</div><div class="info-val">8名</div></div>
+    <div class="info-item"><div class="info-lbl">資本金</div><div class="info-val">300万円</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl">企業情報編集</div></div>
+      <div class="fg"><label class="flbl">会社名</label><input class="finp" value="株式会社 LG-Pro"></div>
+      <div class="fg"><label class="flbl">代表者名</label><input class="finp" value="山田 一郎"></div>
+      <div class="fg"><label class="flbl">郵便番号</label><input class="finp" value="140-0002"></div>
+      <div class="fg"><label class="flbl">住所</label><input class="finp" value="東京都品川区東品川2-1-1"></div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">電話番号</label><input class="finp" value="03-1234-5678"></div>
+        <div class="fg"><label class="flbl">FAX</label><input class="finp" value="03-1234-5679"></div>
+      </div>
+      <div class="fg"><label class="flbl">メールアドレス</label><input class="finp" value="info@lgpro.co.jp"></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl">許可・認可情報</div></div>
+      <div class="info-item"><div class="info-lbl">貨物軽自動車運送事業</div><div class="info-val"><span class="bdg bdg-g">届出済</span></div></div>
+      <div class="info-item"><div class="info-lbl">適正化事業実施機関</div><div class="info-val">関東運輸局</div></div>
+      <div class="info-item"><div class="info-lbl">保険種別</div><div class="info-val">事業用自動車保険</div></div>
+    </div>
+  </div>
+</div>`,
+
+settings:()=>`
+<div class="sec-ttl" style="margin-bottom:20px">設定</div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">🔔 通知設定</div></div>
+    ${[['点呼未完了アラート',true],['車検期限アラート（30日前）',true],['保険満了アラート（60日前）',true],['未収金アラート',false],['新規案件通知',true]].map(([lbl,on])=>`
+    <div class="setting-row">
+      <div><div class="setting-lbl">${lbl}</div></div>
+      <label class="toggle"><input type="checkbox" ${on?'checked':''}><div class="tgl-s"></div></label>
+    </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">🔒 セキュリティ設定</div></div>
+    ${[['二要素認証',false],['ログイン通知メール',true],['セッションタイムアウト（30分）',true]].map(([lbl,on])=>`
+    <div class="setting-row">
+      <div><div class="setting-lbl">${lbl}</div></div>
+      <label class="toggle"><input type="checkbox" ${on?'checked':''}><div class="tgl-s"></div></label>
+    </div>`).join('')}
+    <div class="divider"></div>
+    <button class="btn btn-g btn-sm" onclick="showToast('パスワード変更メールを送信しました','🔑')">パスワード変更</button>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">🖥️ 表示設定</div></div>
+    <div class="fg"><label class="flbl">言語</label><select class="fsel"><option>日本語</option><option>English</option></select></div>
+    <div class="fg"><label class="flbl">タイムゾーン</label><select class="fsel"><option>Asia/Tokyo (JST)</option></select></div>
+    <div class="fg"><label class="flbl">日付形式</label><select class="fsel"><option>YYYY/MM/DD</option><option>DD/MM/YYYY</option></select></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl">💾 データ管理</div></div>
+    <div class="setting-row"><div><div class="setting-lbl">自動バックアップ</div><div class="setting-sub">毎日深夜2:00に実行</div></div><label class="toggle"><input type="checkbox" checked><div class="tgl-s"></div></label></div>
+    <div class="divider"></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-g btn-sm" onclick="showToast('エクスポートを開始します','📤')">📤 データエクスポート</button>
+      <button class="btn btn-g btn-sm" onclick="showToast('バックアップを実行します','💾')">💾 今すぐバックアップ</button>
+    </div>
+  </div>
+</div>`,
+
+};
+
+// ===== MODAL CONTENT =====
+const modals = {
+  task:`<div class="modal-hdr"><div class="modal-ttl">✅ タスク追加</div><div class="modal-cls" onclick="closeModal()">✕</div></div>
+    <div class="fg"><label class="flbl">タイトル</label><input class="finp" placeholder="タスクのタイトル"></div>
+    <div class="frow"><div class="fg"><label class="flbl">優先度</label><select class="fsel"><option>高</option><option>通常</option><option>低</option></select></div><div class="fg"><label class="flbl">期日</label><input type="date" class="finp"></div></div>
+    <div class="fg"><label class="flbl">担当者</label><select class="fsel"><option>管理者</option>${D.drivers.map(d=>`<option>${d.name}</option>`).join('')}</select></div>
+    <div class="fg"><label class="flbl">詳細</label><textarea class="ftxt" placeholder="詳細を入力..."></textarea></div>
+    <div class="modal-ftr"><button class="btn btn-g" onclick="closeModal()">キャンセル</button><button class="btn btn-p" onclick="closeModal();showToast('タスクを追加しました','✅')">追加</button></div>`,
+
+  schedule:`<div class="modal-hdr"><div class="modal-ttl">📅 予定追加</div><div class="modal-cls" onclick="closeModal()">✕</div></div>
+    <div class="fg"><label class="flbl">タイトル</label><input class="finp" placeholder="予定のタイトル"></div>
+    <div class="frow"><div class="fg"><label class="flbl">日付</label><input type="date" class="finp"></div><div class="fg"><label class="flbl">時刻</label><input type="time" class="finp"></div></div>
+    <div class="fg"><label class="flbl">種別</label><select class="fsel"><option>配送</option><option>点呼</option><option>研修</option><option>会議</option><option>車両点検</option></select></div>
+    <div class="fg"><label class="flbl">詳細</label><textarea class="ftxt" placeholder="詳細を入力..."></textarea></div>
+    <div class="modal-ftr"><button class="btn btn-g" onclick="closeModal()">キャンセル</button><button class="btn btn-p" onclick="closeModal();showToast('予定を追加しました','📅')">追加</button></div>`,
+
+  dispatch:`<div class="modal-hdr"><div class="modal-ttl">🚐 配車登録</div><div class="modal-cls" onclick="closeModal()">✕</div></div>
+    <div class="fg"><label class="flbl">ドライバー</label><select class="fsel">${D.drivers.map(d=>`<option>${d.name}</option>`).join('')}</select></div>
+    <div class="fg"><label class="flbl">車両</label><select class="fsel">${D.vehicles.map(v=>`<option>${v.plate}</option>`).join('')}</select></div>
+    <div class="fg"><label class="flbl">案件</label><select class="fsel">${D.cases.map(c=>`<option>${c.id} - ${c.client.substring(0,15)}</option>`).join('')}</select></div>
+    <div class="frow"><div class="fg"><label class="flbl">出発時刻</label><input type="time" class="finp"></div><div class="fg"><label class="flbl">帰着予定</label><input type="time" class="finp"></div></div>
+    <div class="fg"><label class="flbl">備考</label><textarea class="ftxt" placeholder="特記事項..."></textarea></div>
+    <div class="modal-ftr"><button class="btn btn-g" onclick="closeModal()">キャンセル</button><button class="btn btn-p" onclick="closeModal();showToast('配車を登録しました','🚐')">登録</button></div>`,
+
+  rollcall:`<div class="modal-hdr"><div class="modal-ttl">📋 点呼記録</div><div class="modal-cls" onclick="closeModal()">✕</div></div>
+    <div class="frow"><div class="fg"><label class="flbl">ドライバー</label><select class="fsel">${D.drivers.map(d=>`<option>${d.name}</option>`).join('')}</select></div><div class="fg"><label class="flbl">種別</label><select class="fsel"><option>業務前点呼</option><option>業務後点呼</option><option>日常点検</option></select></div></div>
+    <div class="fg"><label class="flbl">アルコール検知値 (mg/L)</label><input type="number" class="finp" value="0.00" step="0.01"></div>
+    <div class="fg"><label class="flbl">健康状態</label><select class="fsel"><option>良好</option><option>頭痛あり</option><option>体調不良</option><option>その他</option></select></div>
+    <div class="fg"><label class="flbl">備考</label><textarea class="ftxt" placeholder="特記事項..."></textarea></div>
+    <div class="modal-ftr"><button class="btn btn-g" onclick="closeModal()">キャンセル</button><button class="btn btn-p" onclick="closeModal();showToast('点呼記録を保存しました','📋')">保存</button></div>`,
+
+  invoice:`<div class="modal-hdr"><div class="modal-ttl">💴 請求書作成</div><div class="modal-cls" onclick="closeModal()">✕</div></div>
+    <div class="fg"><label class="flbl">取引先</label><select class="fsel">${D.clients.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+    <div class="frow"><div class="fg"><label class="flbl">請求日</label><input type="date" class="finp"></div><div class="fg"><label class="flbl">支払期日</label><input type="date" class="finp"></div></div>
+    <div class="fg"><label class="flbl">金額（税込）</label><input type="number" class="finp" placeholder="例: 125000"></div>
+    <div class="fg"><label class="flbl">備考</label><textarea class="ftxt" placeholder="摘要を入力..."></textarea></div>
+    <div class="modal-ftr"><button class="btn btn-g" onclick="closeModal()">キャンセル</button><button class="btn btn-p" onclick="closeModal();showToast('請求書を作成しました','💴')">作成</button></div>`,
+
+  vehicle:`<div class="modal-hdr"><div class="modal-ttl">🚗 車両登録</div><div class="modal-cls" onclick="closeModal()">✕</div></div>
+    <div class="fg"><label class="flbl">ナンバープレート</label><input class="finp" placeholder="例: 品川 500 か 1234"></div>
+    <div class="frow"><div class="fg"><label class="flbl">メーカー</label><input class="finp" placeholder="スズキ"></div><div class="fg"><label class="flbl">車種</label><input class="finp" placeholder="エブリイ"></div></div>
+    <div class="frow"><div class="fg"><label class="flbl">年式</label><input type="number" class="finp" placeholder="2024"></div><div class="fg"><label class="flbl">種別</label><select class="fsel"><option>軽バン</option><option>軽トラ</option></select></div></div>
+    <div class="frow"><div class="fg"><label class="flbl">次回車検</label><input type="date" class="finp"></div><div class="fg"><label class="flbl">保険満了</label><input type="date" class="finp"></div></div>
+    <div class="modal-ftr"><button class="btn btn-g" onclick="closeModal()">キャンセル</button><button class="btn btn-p" onclick="closeModal();showToast('車両を登録しました','🚗')">登録</button></div>`,
+
+  driver:`<div class="modal-hdr"><div class="modal-ttl">👤 ドライバー登録</div><div class="modal-cls" onclick="closeModal()">✕</div></div>
+    <div class="frow"><div class="fg"><label class="flbl">氏名</label><input class="finp" placeholder="山田 太郎"></div><div class="fg"><label class="flbl">フリガナ</label><input class="finp" placeholder="ヤマダ タロウ"></div></div>
+    <div class="frow"><div class="fg"><label class="flbl">生年月日</label><input type="date" class="finp"></div><div class="fg"><label class="flbl">電話番号</label><input class="finp" placeholder="090-0000-0000"></div></div>
+    <div class="frow"><div class="fg"><label class="flbl">免許種別</label><select class="fsel"><option>普通</option><option>準中型</option><option>中型</option></select></div><div class="fg"><label class="flbl">免許有効期限</label><input type="date" class="finp"></div></div>
+    <div class="fg"><label class="flbl">住所</label><input class="finp" placeholder="東京都品川区..."></div>
+    <div class="modal-ftr"><button class="btn btn-g" onclick="closeModal()">キャンセル</button><button class="btn btn-p" onclick="closeModal();showToast('ドライバーを登録しました','👤')">登録</button></div>`,
+
+  case:`<div class="modal-hdr"><div class="modal-ttl">📦 案件登録</div><div class="modal-cls" onclick="closeModal()">✕</div></div>
+    <div class="fg"><label class="flbl">取引先</label><select class="fsel">${D.clients.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+    <div class="fg"><label class="flbl">配送エリア</label><input class="finp" placeholder="品川区・港区"></div>
+    <div class="frow"><div class="fg"><label class="flbl">配送日</label><input type="date" class="finp"></div><div class="fg"><label class="flbl">荷物数</label><input type="number" class="finp" placeholder="50"></div></div>
+    <div class="frow"><div class="fg"><label class="flbl">金額</label><input type="number" class="finp" placeholder="125000"></div><div class="fg"><label class="flbl">優先度</label><select class="fsel"><option>高</option><option>通常</option><option>低</option></select></div></div>
+    <div class="fg"><label class="flbl">担当ドライバー</label><select class="fsel"><option>未割当</option>${D.drivers.map(d=>`<option>${d.name}</option>`).join('')}</select></div>
+    <div class="modal-ftr"><button class="btn btn-g" onclick="closeModal()">キャンセル</button><button class="btn btn-p" onclick="closeModal();showToast('案件を登録しました','📦')">登録</button></div>`,
+
+  report:`<div class="modal-hdr"><div class="modal-ttl">📝 報告書作成</div><div class="modal-cls" onclick="closeModal()">✕</div></div>
+    <div class="frow"><div class="fg"><label class="flbl">報告種別</label><select class="fsel"><option>事故報告</option><option>クレーム報告</option><option>メンテナンス報告</option><option>車両出庫報告</option><option>車両返却報告</option></select></div><div class="fg"><label class="flbl">ドライバー</label><select class="fsel">${D.drivers.map(d=>`<option>${d.name}</option>`).join('')}</select></div></div>
+    <div class="fg"><label class="flbl">タイトル</label><input class="finp" placeholder="報告のタイトル"></div>
+    <div class="fg"><label class="flbl">発生日時</label><input type="datetime-local" class="finp"></div>
+    <div class="fg"><label class="flbl">内容</label><textarea class="ftxt" placeholder="詳細を入力..."></textarea></div>
+    <div class="modal-ftr"><button class="btn btn-g" onclick="closeModal()">キャンセル</button><button class="btn btn-p" onclick="closeModal();showToast('報告書を作成しました','📝')">作成</button></div>`,
+
+  training:`<div class="modal-hdr"><div class="modal-ttl">🎓 研修登録</div><div class="modal-cls" onclick="closeModal()">✕</div></div>
+    <div class="fg"><label class="flbl">研修名</label><input class="finp" placeholder="研修名を入力"></div>
+    <div class="frow"><div class="fg"><label class="flbl">実施日</label><input type="date" class="finp"></div><div class="fg"><label class="flbl">時間</label><input class="finp" placeholder="例: 2時間"></div></div>
+    <div class="frow"><div class="fg"><label class="flbl">種別</label><select class="fsel"><option>必須</option><option>任意</option></select></div><div class="fg"><label class="flbl">講師</label><input class="finp" placeholder="外部講師 / 社内"></div></div>
+    <div class="fg"><label class="flbl">対象ドライバー</label><select class="fsel" multiple style="height:80px">${D.drivers.map(d=>`<option>${d.name}</option>`).join('')}</select></div>
+    <div class="modal-ftr"><button class="btn btn-g" onclick="closeModal()">キャンセル</button><button class="btn btn-p" onclick="closeModal();showToast('研修を登録しました','🎓')">登録</button></div>`,
+};
+
+function openModal(type){
+  const body = document.getElementById('modalBody');
+  body.innerHTML = modals[type]||'<div class="modal-hdr"><div class="modal-ttl">情報</div><div class="modal-cls" onclick="closeModal()">✕</div></div><p style="color:var(--t2)">準備中です</p>';
+  document.getElementById('modalOv').classList.add('open');
+}
+function closeModal(){document.getElementById('modalOv').classList.remove('open')}
+
+function rcTab(el,idx){
+  document.querySelectorAll('#rcTabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const types=['業務前','業務後'];
+  const rc = document.getElementById('rcContent');
+  if(idx===2){
+    rc.innerHTML=`<div class="card"><div class="card-hdr"><div class="card-ttl">日常点検チェックリスト</div><div class="card-sub">点検実施日: 2025/07/15</div></div>
+    ${['エンジンオイル量の確認','冷却水量の確認','ブレーキフルード量の確認','バッテリー端子の確認','タイヤ空気圧の確認（4輪）','タイヤの摩耗・損傷確認','ライト類の点灯確認','ワイパーの動作確認','バックミラーの確認','シートベルトの確認','荷室の施錠確認','燃料残量の確認'].map((item,i)=>`
+    <div class="chk-item"><input type="checkbox" ${i<8?'checked':''}><label class="chk-lbl">${item}</label><span class="bdg ${i<8?'bdg-g':'bdg-gray'}" style="font-size:10px">${i<8?'OK':'未確認'}</span></div>`).join('')}
+    </div>`;
+  } else {
+    const filtered=D.rollcall.filter(r=>r.type.includes(types[idx]||'業務前'));
+    rc.innerHTML=`<div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th>ドライバー</th><th>時刻</th><th>車両</th><th>アルコール値</th><th>健康状態</th><th>ステータス</th></tr></thead>
+    <tbody>${D.rollcall.map(r=>`<tr><td><strong>${r.driver}</strong></td><td>${r.time}</td><td style="font-size:11px">${r.vehicle}</td><td style="color:${r.alcohol===0?'#34d399':'#fb7185'}">${r.alcohol.toFixed(2)} mg/L</td><td>${r.health}</td><td><span class="bdg ${r.status==='完了'?'bdg-g':'bdg-y'}">${r.status}</span></td></tr>`).join('')}</tbody>
+    </table></div></div>`;
+  }
+}
+
+// ===== CHARTS =====
+function initDashCharts(){
+  setTimeout(()=>{
+    const ctx = document.getElementById('chartRevenue');
+    if(!ctx) return;
+    charts_inst.rev = new Chart(ctx,{
+      type:'bar',
+      data:{
+        labels:['2月','3月','4月','5月','6月','7月'],
+        datasets:[{
+          label:'売上',
+          data:[620000,690000,750000,710000,755000,816000],
+          backgroundColor:'rgba(99,102,241,0.4)',
+          borderColor:'#6366f1',
+          borderWidth:2,
+          borderRadius:6,
+        }]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'rgba(241,245,249,0.5)',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'rgba(241,245,249,0.5)',font:{size:11},callback:v=>`¥${(v/1000).toFixed(0)}K`}}}}
+    });
+  },100);
+}
+
+function initPayChart(){}
+
+// ===== TOAST =====
+function showToast(msg,icon='ℹ️'){
+  const c=document.getElementById('toastC');
+  const t=document.createElement('div');
+  t.className='toast';
+  t.innerHTML=`<span style="font-size:16px">${icon}</span><span style="color:var(--t2)">${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(100%)';t.style.transition='all 0.3s';setTimeout(()=>t.remove(),300)},2500);
+}
+
+// ===== INIT =====
+buildSidebar();
+nav('dashboard');
+</script>
+</body>
+</html>
